@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arjun · AI, ML, Security & Systems</title>
+<meta name="description" content="Arjun builds from first principles: Raft consensus, a SQL engine, threat hunting, ML pipelines and guard-railed AI agents.">
+<meta name="theme-color" content="#060912">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23060912'/%3E%3Cpath d='M18 48 32 14l14 34M23 37h18' stroke='url(%23g)' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#060912;--bg2:#0b1222;--panel:#0b1120;--panel2:#0f1830;--line:#1c2740;
+  --ink:#e6edf7;--ink2:#8b9bb4;--ink3:#4b5a75;
+  --cyan:#22d3ee;--violet:#8b5cf6;--pink:#f472b6;--lime:#a3e635;--amber:#fbbf24;
+  --sans:'Segoe UI',Inter,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,'Cascadia Code',Consolas,Menlo,monospace;
+  --grad:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--violet);color:#fff}
+
+/* ambient light that follows the cursor */
+#spot{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(600px circle at var(--x,50%) var(--y,30%),rgba(139,92,246,.10),transparent 60%)}
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(80px);opacity:.55}
+.aurora i{position:absolute;border-radius:50%;animation:drift 22s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:46vw;height:46vw;left:55%;top:0;background:#3b1d8f}
+.aurora i:nth-child(2){width:40vw;height:40vw;left:5%;top:40%;background:#0e4a5c;animation-duration:28s;animation-direction:alternate-reverse}
+.aurora i:nth-child(3){width:30vw;height:30vw;left:40%;top:70%;background:#5b1a47;animation-duration:34s}
+@keyframes drift{to{transform:translate(8vw,-6vh) scale(1.15)}}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:3px 3px}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:18px 6vw;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.solid{background:rgba(6,9,18,.75);backdrop-filter:blur(14px);border-color:var(--line)}
+.logo{font-family:var(--mono);font-size:15px;color:var(--ink2)}
+.logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav ul{display:flex;gap:28px;list-style:none;font-size:14px;color:var(--ink2)}
+nav ul a{position:relative;transition:color .2s}
+nav ul a:hover{color:var(--ink)}
+nav ul a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:0;background:var(--grad);transition:width .3s}
+nav ul a:hover::after{width:100%}
+
+main{position:relative;z-index:2}
+section{padding:110px 6vw;max-width:1280px;margin:0 auto}
+.eyebrow{font-family:var(--mono);font-size:13px;color:var(--cyan);letter-spacing:.08em;margin-bottom:14px}
+h2{font-size:clamp(30px,4vw,46px);line-height:1.1;letter-spacing:-.02em;margin-bottom:18px}
+h2 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--ink2);max-width:680px;font-size:17px}
+
+/* hero */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;position:relative;max-width:none;padding-top:120px}
+#net{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.term{font-family:var(--mono);font-size:16px;color:var(--ink3);margin-bottom:10px}
+.term span{color:var(--cyan)}
+.caret{display:inline-block;width:9px;height:18px;background:var(--cyan);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.name{font-size:clamp(72px,13vw,170px);font-weight:800;letter-spacing:-.04em;line-height:.95;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink),var(--violet),var(--cyan));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 10s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.tag{font-size:clamp(20px,2.4vw,30px);margin-top:18px;color:var(--ink);min-height:2.6em}
+.tag .rot{display:block;color:var(--cyan);transition:color .4s}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.chip{font-family:var(--mono);font-size:13px;padding:7px 16px;border-radius:999px;border:1px solid;background:color-mix(in srgb,currentColor 8%,transparent)}
+.cta{display:flex;gap:14px;margin-top:40px;flex-wrap:wrap}
+.btn{position:relative;padding:13px 26px;border-radius:12px;font-weight:600;font-size:15px;overflow:hidden;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--grad);color:#060912}
+.btn.primary::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.5),transparent 70%);transform:translateX(-100%);transition:transform .6s}
+.btn.primary:hover::before{transform:translateX(100%)}
+.btn.ghost{border:1px solid var(--line);background:rgba(11,17,32,.6);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--violet)}
+.scroll{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--ink3);letter-spacing:.2em;display:flex;flex-direction:column;align-items:center;gap:10px}
+.scroll i{width:1px;height:46px;background:linear-gradient(var(--cyan),transparent);animation:drop 2s ease-in-out infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* numbers */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:46px}
+.stat{padding:26px;border:1px solid var(--line);border-radius:18px;background:rgba(11,17,32,.6)}
+.stat b{display:block;font-size:44px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.stat span{color:var(--ink2);font-size:14px}
+
+/* marquee */
+.marquee{overflow:hidden;border-block:1px solid var(--line);padding:18px 0;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);position:relative;z-index:2}
+.marquee div{display:flex;gap:48px;width:max-content;animation:slide 40s linear infinite;font-family:var(--mono);font-size:14px;color:var(--ink2)}
+.marquee span::before{content:"◆";margin-right:48px;color:var(--violet)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* flagship */
+.flag{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:46px}
+.card{position:relative;border-radius:20px;padding:30px;background:var(--panel);border:1px solid var(--line);overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--c,#8b5cf6) 18%,transparent),transparent 60%);opacity:0;transition:opacity .3s}
+.card:hover::before{opacity:1}
+.card:hover{border-color:color-mix(in srgb,var(--c,#8b5cf6) 55%,transparent)}
+.card>*{position:relative}
+.card .kicker{font-family:var(--mono);font-size:12px;color:var(--c);display:flex;justify-content:space-between;align-items:center}
+.card h3{font-size:24px;margin:10px 0 10px;letter-spacing:-.01em}
+.card p{color:var(--ink2);font-size:15px}
+.card .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.card .facts span{font-family:var(--mono);font-size:12px;padding:4px 10px;border-radius:8px;background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.card .go{position:absolute;right:26px;bottom:24px;font-family:var(--mono);font-size:13px;color:var(--c);opacity:0;transform:translateX(-8px);transition:.3s}
+.card:hover .go{opacity:1;transform:none}
+.card.big{grid-row:span 2}
+.card canvas{display:block;width:100%;height:220px;margin-top:22px;border-radius:12px;background:rgba(6,9,18,.6);border:1px solid var(--line)}
+
+/* grid of all builds */
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:34px 0 26px}
+.filters button{font:500 13px var(--mono);padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;transition:.25s}
+.filters button:hover{color:var(--ink);border-color:var(--ink3)}
+.filters button.on{color:#060912;background:var(--ink);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.grid .card{padding:24px;min-height:200px}
+.grid .card h3{font-size:18px}
+.grid .card p{font-size:14px}
+.grid .card.hide{display:none}
+.grid .card.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}}
+
+/* principles */
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px}
+.rule{padding:28px;border-left:2px solid;border-image:var(--grad) 1}
+.rule h4{font-size:18px;margin-bottom:8px}
+.rule p{color:var(--ink2);font-size:15px}
+
+/* contact */
+#contact{text-align:center;padding-bottom:140px}
+#contact h2{font-size:clamp(40px,7vw,90px)}
+#contact .cta{justify-content:center}
+footer{position:relative;z-index:2;text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink3);padding:30px;border-top:1px solid var(--line)}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  nav ul{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .flag,.rules{grid-template-columns:1fr}
+  .card.big{grid-row:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+<div class="grain"></div>
+<div id="spot"></div>
+
+<nav id="nav">
+  <a class="logo" href="#hero">~/<b>arjun</b></a>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#flagship">Flagship</a></li>
+    <li><a href="#builds">All builds</a></li>
+    <li><a href="#how">How I work</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+<section id="hero">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <p class="term">arjun@github:~$ <span id="typed"></span><i class="caret"></i></p>
+  <h1 class="name">Arjun</h1>
+  <p class="tag">I build from first principles:<span class="rot" id="rot">Raft consensus, a SQL engine, a Kafka-style log</span></p>
+  <div class="chips">
+    <span class="chip" style="color:var(--cyan)">AI ×4</span>
+    <span class="chip" style="color:var(--lime)">ML ×4</span>
+    <span class="chip" style="color:var(--pink)">Security ×4</span>
+    <span class="chip" style="color:var(--violet)">Systems ×4</span>
+    <span class="chip" style="color:var(--amber)">Fusion ×2</span>
+  </div>
+  <div class="cta">
+    <a class="btn primary" href="#flagship">See the work</a>
+    <a class="btn ghost" href="https://github.com/Arjun111223" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+  <div class="scroll"><span>SCROLL</span><i></i></div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div id="mq"></div></div>
+
+<section id="about">
+  <p class="eyebrow rv">// about</p>
+  <h2 class="rv">I build the thing <em>underneath</em> the tool.</h2>
+  <p class="lede rv">A Raft key-value store instead of etcd. A SQL engine with a cost-based optimiser instead of SQLite. A GPT-style transformer in NumPy with every gradient derived by hand. Then I check whether the numbers are honest: when my first fraud model scored ROC-AUC 1.000 and my first intrusion detector scored 100%, I treated both as bugs and made the data harder until the task was real.</p>
+  <div class="stats">
+    <div class="stat rv"><b data-n="18">0</b><span>projects across five tracks</span></div>
+    <div class="stat rv"><b data-n="541909">0</b><span>retail transactions analysed</span></div>
+    <div class="stat rv"><b data-n="2090">0</b><span>log events searched for one intrusion</span></div>
+    <div class="stat rv"><b data-n="3">0</b><span>languages CivicSignal reads: en, hi, mr</span></div>
+  </div>
+</section>
+
+<section id="flagship">
+  <p class="eyebrow rv">// flagship</p>
+  <h2 class="rv">Projects that ask <em>the second question</em>.</h2>
+  <p class="lede rv">Not just "is this a phish?" but "which phishes are the same operation?" Not just "was the ticket closed?" but "did the fix hold?"</p>
+  <div class="flag">
+    <a class="card big rv" style="--c:var(--lime)" href="https://github.com/Arjun111223/civicsignal" target="_blank" rel="noopener">
+      <div class="kicker"><span>civicsignal</span><span>ML · NLP · geo</span></div>
+      <h3>CivicSignal</h3>
+      <p>Finds the civic problems a city keeps failing to fix. Multilingual citizen complaints are grouped into persistent problems with fused semantic, geographic and temporal clustering, then checked for repeat failures after official closures.</p>
+      <canvas id="civic" aria-label="Complaint bursts, closures and relapses with shrinking gaps of 15, 9 and 6 days"></canvas>
+      <div class="facts"><span>English · Hindi · Marathi</span><span>from-scratch HDBSCAN</span><span>Persistence Index</span><span>77 tests</span></div>
+      <span class="go">open repo →</span>
+    </a>
+    <a class="card rv" style="--c:var(--violet)" href="https://github.com/Arjun111223/Phishgraph" target="_blank" rel="noopener">
+      <div class="kicker"><span>phishgraph</span><span>security · graphs</span></div>
+      <h3>PhishGraph</h3>
+      <p>Detects coordinated phishing campaigns by the infrastructure and templates they share, and explains every link it draws in terms an analyst can verify.</p>
+      <div class="facts"><span>12 node types</span><span>Louvain</span><span>XGBoost + SHAP</span><span>GraphSAGE</span></div>
+      <span class="go">open repo →</span>
+    </a>
+    <a class="card rv" style="--c:var(--cyan)" href="https://github.com/Arjun111223/Revenue-intelligence-system" target="_blank" rel="noopener">
+      <div class="kicker"><span>revenue-intelligence</span><span>BI · forecasting · LLM</span></div>
+      <h3>Revenue Intelligence System</h3>
+      <p>Explains why revenue changed, forecasts what happens next and answers plain-English questions, rejecting any figure that doesn't trace back to a real query result.</p>
+      <div class="facts"><span>541,909 rows</span><span>RFM segments</span><span>churn model</span><span>PostgreSQL</span></div>
+      <span class="go">open repo →</span>
+    </a>
+  </div>
+</section>
+
+<section id="builds">
+  <p class="eyebrow rv">// all builds</p>
+  <h2 class="rv">Four tracks, <em>one habit</em>.</h2>
+  <p class="lede rv">Sixteen projects, four per track, plus two that fuse them. Filter by track.</p>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="how">
+  <p class="eyebrow rv">// how I work</p>
+  <h2 class="rv">Three rules I keep <em>breaking things</em> with.</h2>
+  <div class="rules">
+    <div class="rule rv"><h4>A perfect score is a bug report.</h4><p>100% accuracy usually means the data leaks the answer. My NIDS and fraud generators were rewritten until stealthy attacks and noisy labels made the task honest.</p></div>
+    <div class="rule rv"><h4>Fix the method, not the threshold.</h4><p>When three SIEM rules failed, I changed what they measured: a 1,000 km floor for impossible travel, sliding-window beacon detection, and lateral movement against each account's own baseline.</p></div>
+    <div class="rule rv"><h4>Every number needs a receipt.</h4><p>The revenue assistant only says figures that trace back to a query result. The RAG engine drops sentences it can't support. PhishGraph explains every link it draws.</p></div>
+  </div>
+</section>
+
+<section id="contact">
+  <p class="eyebrow rv">// next</p>
+  <h2 class="rv">Let's build <em>something real</em>.</h2>
+  <p class="lede rv" style="margin:0 auto">Everything here is open source. Read the code, run it, or open an issue.</p>
+  <div class="cta rv">
+    <a class="btn primary" href="https://github.com/Arjun111223" target="_blank" rel="noopener">github.com/Arjun111223 ↗</a>
+  </div>
+</section>
+</main>
+<footer>built by hand · no frameworks · <span id="yr"></span></footer>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const G = 'https://github.com/Arjun111223/';
+const C = {ai:'#22d3ee', ml:'#a3e635', sec:'#f472b6', sys:'#8b5cf6', fusion:'#fbbf24'};
+const builds = [
+  ['ai','ai-01-rag-engine','Hybrid RAG engine','BM25 + LSA dense retrieval, reciprocal rank fusion, MMR, and a hallucination guard that drops unsupported sentences.',['RRF','MMR','faithfulness 0.94']],
+  ['ai','ai-02-agent-orchestrator','Agent orchestrator','A ReAct runtime with typed tools, loop detection, step and token budgets, and PII redaction on egress.',['ReAct','JSON Schema','guardrails']],
+  ['ai','ai-03-transformer-from-scratch','Transformer from scratch','A GPT-style decoder in NumPy. Attention, LayerNorm and GELU, every backward pass derived by hand.',['NumPy','no framework','autograd by hand']],
+  ['ai','ai-04-llm-eval-redteam','LLM eval & red-team','A pre-deployment gate: golden-set scoring, LLM-as-judge rubric, regression tolerances and red-team probes.',['ROUGE-L','judge rubric','CI gate']],
+  ['ml','ml-01-realtime-fraud-detection','Real-time fraud detection','150k transactions at a 0.64% base rate, four attack patterns and point-in-time-correct features.',['23 features','anti-leakage','streaming']],
+  ['ml','ml-02-mlops-pipeline','MLOps pipeline','Feature store, validation gate, registry and champion/challenger, with exact training/serving parity.',['skew 1.1e-16','registry','promotion']],
+  ['ml','ml-03-drift-monitoring','Drift monitoring','14 simulated weeks: PSI, KS and Jensen-Shannon detectors that decide whether retraining is warranted.',['PSI','KS test','retrain policy']],
+  ['ml','ml-04-two-tower-recsys','Two-tower recommender','Neural retrieval, an ANN index and a learned ranker, in NumPy with hand-derived gradients.',['4k users','6k items','ANN']],
+  ['sec','sec-01-network-ids','ML network IDS','66k flows, six attack classes mapped to MITRE ATT&CK, 38% of each attack class stealthy.',['hybrid','ATT&CK','stealth traffic']],
+  ['sec','sec-02-sast-taint-analyzer','SAST taint analyzer','Real taint tracking on the Python AST: sources, propagation, sanitisers and sinks from SQLi to SSTI.',['AST','taint','SSRF/SSTI']],
+  ['sec','sec-03-zero-trust-auth','Zero-trust auth','Risk-based authentication with HOTP and TOTP built from the RFCs and checked against official vectors.',['RFC 4226','RFC 6238','adaptive MFA']],
+  ['sec','sec-04-siem-threat-hunting','SIEM threat hunting','UEBA baselines and 8 rules: 2,090 events become 14 detections and 2 incidents, kill chain 7/7.',['UEBA','correlation','1,045 : 1']],
+  ['sys','sw-01-raft-kv-store','Raft KV store','Raft from the paper on a deterministic simulated network, plus consistent hashing for sharding.',['Raft §5.4.1','partitions','consistent hash']],
+  ['sys','sw-02-event-streaming-broker','Event streaming broker','A Kafka-style commit log: segments with sparse offset indexes, partitions, consumer groups and rebalance.',['commit log','consumer groups','at-least-once']],
+  ['sys','sw-03-api-gateway','API gateway','HMAC auth, token buckets, circuit breakers, bulkheads, retry with jitter and power-of-two load balancing.',['rate limit','circuit breaker','P2C']],
+  ['sys','sw-04-sql-query-engine','SQL query engine','Recursive-descent parser, cost-based optimiser and MVCC executor over 140,000 rows. No sqlite3.',['parser','optimiser','MVCC']],
+  ['fusion','x-01-ai-soc-copilot','AI SOC Copilot','SIEM detections, an ML escalation score and RAG over playbooks, with a policy gate on every action.',['AI + security','RAG','policy gate']],
+  ['fusion','x-02-secure-mlops-platform','Secure MLOps platform','HMAC-signed model artefacts and defences against adversarial ML in a hardened serving plane.',['supply chain','HMAC','adversarial ML']],
+];
+const names = {all:'All', ai:'AI', ml:'ML', sec:'Security', sys:'Systems', fusion:'Fusion'};
+
+// project grid + filters
+const grid = document.getElementById('grid');
+grid.innerHTML = builds.map(([t,repo,title,blurb,facts]) =>
+  `<a class="card rv" data-t="${t}" style="--c:${C[t]}" href="${G}${repo}" target="_blank" rel="noopener">
+     <div class="kicker"><span>${repo.replace(/^(\w+-\d+)-.*/,'$1')}</span><span>${names[t]}</span></div>
+     <h3>${title}</h3><p>${blurb}</p>
+     <div class="facts">${facts.map(f=>`<span>${f}</span>`).join('')}</div>
+     <span class="go">open →</span></a>`).join('');
+const fl = document.getElementById('filters');
+fl.innerHTML = Object.entries(names).map(([k,v]) => `<button data-k="${k}" class="${k==='all'?'on':''}">${v}${k==='all'?'':' · '+builds.filter(b=>b[0]===k).length}</button>`).join('');
+fl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  fl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  grid.querySelectorAll('.card').forEach(c => {
+    const show = b.dataset.k === 'all' || c.dataset.t === b.dataset.k;
+    c.classList.toggle('hide', !show);
+    if (show) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+  });
+});
+
+// marquee
+const tech = ['Raft','BM25','HDBSCAN','Louvain','GraphSAGE','XGBoost','SHAP','MVCC','PSI drift','UEBA','MITRE ATT&CK','TOTP / HOTP','taint analysis','two-tower retrieval','reciprocal rank fusion','circuit breakers','commit logs','PyTorch','NumPy','PostgreSQL'];
+document.getElementById('mq').innerHTML = [...tech, ...tech].map(t => `<span>${t}</span>`).join('');
+
+// typing + rotating tagline
+const typed = document.getElementById('typed');
+const cmd = 'whoami';
+let i = 0;
+(function type(){ if (i <= cmd.length) { typed.textContent = cmd.slice(0, i++); setTimeout(type, reduce ? 0 : 110); } })();
+const lines = [['Raft consensus, a SQL engine, a Kafka-style log', C.ai], ['threat hunting that finds the intrusion in noise', C.sec], ['ML pipelines that refuse to invent numbers', C.ml], ['AI agents with guardrails and a red-team gate', C.sys]];
+const rot = document.getElementById('rot');
+let li = 0;
+if (!reduce) setInterval(() => {
+  li = (li + 1) % lines.length;
+  const [text, color] = lines[li];
+  let n = rot.textContent.length;
+  const del = setInterval(() => {
+    rot.textContent = rot.textContent.slice(0, --n);
+    if (n <= 0) { clearInterval(del); rot.style.color = color; let k = 0;
+      const add = setInterval(() => { rot.textContent = text.slice(0, ++k); if (k >= text.length) clearInterval(add); }, 32); }
+  }, 14);
+}, 4200);
+
+// scroll reveal + count-up
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in'); io.unobserve(e.target);
+  const b = e.target.querySelector && e.target.querySelector('b[data-n]');
+  if (b) { const n = +b.dataset.n, t0 = performance.now(), d = reduce ? 1 : 1600;
+    (function tick(t){ const p = Math.min(1, (t - t0) / d), v = Math.round(n * (1 - Math.pow(1 - p, 4)));
+      b.textContent = v.toLocaleString('en-US'); if (p < 1) requestAnimationFrame(tick); })(t0); }
+}), {threshold: .15});
+document.querySelectorAll('.rv').forEach((el, k) => { el.style.transitionDelay = (k % 4) * 70 + 'ms'; io.observe(el); });
+
+// cursor light, card spotlight, nav
+const spot = document.getElementById('spot');
+addEventListener('pointermove', e => {
+  spot.style.setProperty('--x', e.clientX + 'px'); spot.style.setProperty('--y', e.clientY + 'px');
+  const c = e.target.closest && e.target.closest('.card');
+  if (c) { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px'); }
+});
+document.querySelectorAll('.card').forEach(c => {
+  c.addEventListener('pointermove', e => { if (reduce) return; const r = c.getBoundingClientRect();
+    const rx = ((e.clientY - r.top) / r.height - .5) * -4, ry = ((e.clientX - r.left) / r.width - .5) * 4;
+    c.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`; });
+  c.addEventListener('pointerleave', () => c.style.transform = '');
+});
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => nav.classList.toggle('solid', scrollY > 40), {passive: true});
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+// hero constellation: drifting nodes, wired to near neighbours, pushed by the cursor
+(function(){
+  const cv = document.getElementById('net'), ctx = cv.getContext('2d');
+  const tones = [C.ai, C.sys, C.sec];
+  let W, H, pts = [], mouse = {x: -1e4, y: -1e4}, dpr = Math.min(devicePixelRatio || 1, 2);
+  function size(){
+    W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(110, W * H / 14000));
+    pts = Array.from({length: n}, (_, k) => ({x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, r: 1 + Math.random() * 2, c: tones[k % 3]}));
+  }
+  cv.parentElement.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+  cv.parentElement.addEventListener('pointerleave', () => mouse.x = mouse.y = -1e4);
+  function frame(){
+    ctx.clearRect(0, 0, W, H);
+    for (const p of pts) {
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+      if (d2 < 22000) { const f = (22000 - d2) / 22000 * .6; p.vx += dx / Math.sqrt(d2 + 1) * f; p.vy += dy / Math.sqrt(d2 + 1) * f; }
+      p.vx *= .96; p.vy *= .96; p.vx += (Math.random() - .5) * .02; p.vy += (Math.random() - .5) * .02;
+      p.x += p.vx + .05; p.y += p.vy;
+      if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20; if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20;
+    }
+    for (let a = 0; a < pts.length; a++) for (let b = a + 1; b < pts.length; b++) {
+      const p = pts[a], q = pts[b], d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d < 130) { ctx.strokeStyle = `rgba(139,155,180,${(1 - d / 130) * .22})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
+    }
+    for (const p of pts) { ctx.fillStyle = p.c; ctx.globalAlpha = .85; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize', size); frame();
+})();
+
+// CivicSignal chart: bursts, closures, relapses (gaps of 15, 9 and 6 days, as in the repo's figure)
+(function(){
+  const cv = document.getElementById('civic'), ctx = cv.getContext('2d');
+  const bursts = [[2,8],[24,29],[39,44],[50,55]], closures = [9,31,45], gaps = [[9,24,'15 d'],[31,39,'9 d'],[45,50,'6 d']], days = 62;
+  const h = {}; let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  bursts.forEach(([a,b], i) => { for (let d = a; d < b; d++) h[d] = (i < 3 ? .3 : .5) + rnd() * .55; });
+  let t0 = null;
+  function draw(t){
+    if (t0 === null) t0 = t;
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const loop = 9000, p = reduce ? 1 : ((t - t0) % loop) / loop, now = Math.min(1, p / .75) * days;
+    const x0 = 18, x1 = W - 14, base = H - 26, top = 54, sx = (x1 - x0) / days;
+    ctx.strokeStyle = '#1c2740'; ctx.beginPath(); ctx.moveTo(x0, base); ctx.lineTo(x1, base); ctx.stroke();
+    ctx.font = '10px ' + getComputedStyle(document.body).getPropertyValue('--mono'); ctx.fillStyle = '#4b5a75'; ctx.textAlign = 'center';
+    for (let d = 0; d <= 60; d += 10) ctx.fillText('d' + d, x0 + d * sx, base + 16);
+    for (const d in h) if (+d <= now) {
+      const grow = Math.min(1, (now - d) / 1.5), bh = h[d] * (base - top) * grow;
+      ctx.fillStyle = +d >= 50 ? '#f472b6' : '#8b5cf6'; ctx.beginPath(); ctx.roundRect(x0 + d * sx + 1, base - bh, sx - 2.5, bh, 2); ctx.fill();
+    }
+    ctx.setLineDash([3, 4]);
+    for (const d of closures) if (d <= now) { const x = x0 + (d + .5) * sx; ctx.strokeStyle = '#a3e635'; ctx.beginPath(); ctx.moveTo(x, top - 12); ctx.lineTo(x, base); ctx.stroke(); ctx.fillStyle = '#a3e635'; ctx.fillText('closed ✓', x, top - 18); }
+    ctx.setLineDash([]);
+    for (const [a, b, l] of gaps) if (b <= now) { const xa = x0 + (a + .5) * sx, xb = x0 + b * sx, y = top + 14; ctx.strokeStyle = '#fbbf24'; ctx.beginPath(); ctx.moveTo(xa, y + 5); ctx.lineTo(xa, y); ctx.lineTo(xb, y); ctx.lineTo(xb, y + 5); ctx.stroke(); ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px ' + getComputedStyle(document.body).getPropertyValue('--mono'); ctx.fillText(l, (xa + xb) / 2, y - 6); ctx.font = '10px ' + getComputedStyle(document.body).getPropertyValue('--mono'); }
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
